@@ -295,7 +295,6 @@ def fetch_jidlovice() -> dict:
 # stops finding menus as soon as the current week moves past its last entry.
 SANCARLO_BASE_URL = "https://www.sancarlo.cz"
 SANCARLO_MAX_CANDIDATES = 60  # ~a year of weekly menus; hard stop on probing
-SANCARLO_MISS_STREAK = 3  # consecutive 404s that end the probe
 
 
 def sancarlo_image_name(index: int) -> str:
@@ -303,24 +302,13 @@ def sancarlo_image_name(index: int) -> str:
     return "menu.png" if index == 0 else f"menu_{index}.png"
 
 
-def discover_sancarlo_indices(image_exists, max_candidates: int = SANCARLO_MAX_CANDIDATES,
-                              miss_streak: int = SANCARLO_MISS_STREAK) -> list:
+def discover_sancarlo_indices(image_exists, max_candidates: int = SANCARLO_MAX_CANDIDATES) -> list:
     """Probe menu.png, menu_1.png, ... and return the indices that are published.
 
-    Probing continues past a miss so a single gap in the batch does not cut the
-    scan short, and stops once `miss_streak` consecutive images are missing.
+    Every candidate is probed: batches have gaps of any length (the live site had
+    menu.png, then nothing until menu_20.png), so there is no safe point to stop early.
     """
-    found = []
-    misses = 0
-    for index in range(max_candidates):
-        if image_exists(index):
-            found.append(index)
-            misses = 0
-            continue
-        misses += 1
-        if misses >= miss_streak:
-            break
-    return found
+    return [index for index in range(max_candidates) if image_exists(index)]
 
 
 def _parse_day_month(value) -> tuple | None:

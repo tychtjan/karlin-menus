@@ -144,20 +144,10 @@ class TestDiscoverSancarloIndices(unittest.TestCase):
         found = discover_sancarlo_indices(lambda i: i in present)
         self.assertEqual(found, list(range(11)))
 
-    def test_tolerates_a_single_gap_in_the_batch(self):
-        present = set(range(11)) - {3}
+    def test_finds_images_published_after_a_long_gap(self):
+        present = {0} | set(range(20, 31))
         found = discover_sancarlo_indices(lambda i: i in present)
-        self.assertEqual(found, [0, 1, 2, 4, 5, 6, 7, 8, 9, 10])
-
-    def test_stops_after_a_run_of_misses(self):
-        probed = []
-
-        def exists(index):
-            probed.append(index)
-            return index < 2
-
-        self.assertEqual(discover_sancarlo_indices(exists), [0, 1])
-        self.assertEqual(probed, [0, 1, 2, 3, 4])
+        self.assertEqual(found, [0] + list(range(20, 31)))
 
     def test_returns_nothing_when_no_images_are_published(self):
         self.assertEqual(discover_sancarlo_indices(lambda i: False), [])
