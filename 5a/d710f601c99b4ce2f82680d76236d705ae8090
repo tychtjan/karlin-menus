@@ -1,0 +1,21 @@
+fetch_menus.py
+  s_9da064901fa72e::t_26946ba479e7a8 305,308-309,311
+test_fetch_menus.py
+  s_9da064901fa72e::t_63cb8aac3a22ae 147-148,150
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "5ad710f601c99b4ce2f82680d76236d705ae8090",
+  "prompts": {},
+  "sessions": {
+    "s_9da064901fa72e": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "c8b9c585-8573-4f9a-81cc-ad1a9bfae74a",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "Jan Tychtl <jan.tychtl@gooddata.com>"
+    }
+  }
+}
