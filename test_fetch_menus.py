@@ -11,6 +11,7 @@ from fetch_menus import (
     fetch_pivo,
     fetch_tankovna,
     menu_covers_today,
+    parse_chinkalnia,
     parse_pivo_site,
     resolve_menu_start,
     sancarlo_image_name,
@@ -360,6 +361,43 @@ class TestFetchPivo(unittest.TestCase):
         with patch("fetch_menus.requests.get"), self._site(partial), \
                 patch("fetch_menus.fetch_menicka", return_value=self.MENICKA):
             self.assertEqual(fetch_pivo(), self.MENICKA)
+
+
+def _chinkalnia_card(name: str, description: str, weight: str, price: str) -> str:
+    return (
+        '<li><article class="lunch-menu-item">'
+        f'<h2 class="lunch-menu-name">{name}</h2>'
+        f'<p class="lunch-menu-description">{description}</p>'
+        f'<span class="lunch-menu-weight">{weight}</span>'
+        '<span class="lunch-menu-allergens-label">1, 7</span>'
+        f'<p class="lunch-menu-price">{price}</p>'
+        '</article></li>'
+    )
+
+
+class TestParseChinkalnia(unittest.TestCase):
+    def test_splits_soup_from_dishes_and_joins_description(self):
+        html = "<ul>" + "".join([
+            _chinkalnia_card("Gruzínský plov", "Plov s kuřecím masem.", "350&nbsp;g", "220&nbsp;Kč"),
+            _chinkalnia_card("Dýňový krém", "Dýňový krém", "200&nbsp;ml", "65&nbsp;Kč"),
+            _chinkalnia_card("Dolma", "", "350&nbsp;g", ""),
+        ]) + "</ul>"
+        menu = parse_chinkalnia(html.encode(), date(2026, 12, 9))
+        self.assertEqual(menu, {
+            "date": "2026-12-09",
+            "restaurant": "Chinkalnia",
+            "available": True,
+            "soup": {"name": "Dýňový krém", "price": 65},
+            "dishes": [
+                {"name": "Gruzínský plov — Plov s kuřecím masem", "price": 220},
+                {"name": "Dolma", "price": None},
+            ],
+        })
+
+    def test_page_without_cards_is_unavailable(self):
+        menu = parse_chinkalnia(b"<html><body>Closed</body></html>", date(2026, 12, 9))
+        self.assertFalse(menu["available"])
+        self.assertEqual((menu["soup"], menu["dishes"]), (None, []))
 
 
 if __name__ == "__main__":

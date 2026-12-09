@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fetch daily lunch menus from 6 Karlín restaurants and save as JSON."""
+"""Fetch daily lunch menus from 7 Karlín restaurants and save as JSON."""
 
 import base64
 import json
@@ -286,6 +286,52 @@ def fetch_jidlovice() -> dict:
         "soup": soup_item,
         "dishes": dishes,
     }
+
+
+CHINKALNIA_URL = "https://chinkalnia.cz/lunch_menu/"
+
+
+def parse_chinkalnia(html: bytes, today: date) -> dict:
+    """Parse the lunch offer from chinkalnia.cz.
+
+    The page is one undated list of lunch cards, so whatever is published is
+    taken as today's menu. The soup is the card portioned in ml.
+    """
+    page = BeautifulSoup(html, "html.parser")
+    soup_item = None
+    dishes = []
+    for card in page.select("article.lunch-menu-item"):
+        def text(selector):
+            el = card.select_one(selector)
+            return collapse_whitespace(el.get_text(" ", strip=True)) if el else ""
+
+        name = text(".lunch-menu-name")
+        if not name:
+            continue
+        description = text(".lunch-menu-description").rstrip(".")
+        if description and description.lower() != name.lower():
+            name = f"{name} — {description}"
+        digits = re.search(r"\d+", text(".lunch-menu-price"))
+        item = {"name": name, "price": int(digits.group()) if digits else None}
+        if soup_item is None and re.search(r"\bml\b", text(".lunch-menu-weight")):
+            soup_item = item
+        else:
+            dishes.append(item)
+
+    return {
+        "date": today.isoformat(),
+        "restaurant": "Chinkalnia",
+        "available": bool(soup_item or dishes),
+        "soup": soup_item,
+        "dishes": dishes,
+    }
+
+
+def fetch_chinkalnia() -> dict:
+    """Fetch the lunch offer from chinkalnia.cz."""
+    resp = requests.get(CHINKALNIA_URL, headers=HEADERS, timeout=15)
+    resp.raise_for_status()
+    return parse_chinkalnia(resp.content, date.today())
 
 
 # San Carlo pre-uploads a batch of weekly menu images in one go, one image per
@@ -617,12 +663,21 @@ def main():
         print(f"  San Carlo FAILED: {e}")
         sancarlo = {"date": today.isoformat(), "restaurant": "San Carlo", "available": False, "soup": None, "dishes": []}
 
+    # Fetch Chinkalnia
+    try:
+        chinkalnia = fetch_chinkalnia()
+        print(f"  Chinkalnia: {len(chinkalnia['dishes'])} dishes")
+    except Exception as e:
+        print(f"  Chinkalnia FAILED: {e}")
+        chinkalnia = {"date": today.isoformat(), "restaurant": "Chinkalnia", "available": False, "soup": None, "dishes": []}
+
     save_menu("pivo.json", pivo)
     save_menu("diego.json", diego)
     save_menu("tankovna.json", tankovna)
     save_menu("dvorek.json", dvorek)
     save_menu("jidlovice.json", jidlovice)
     save_menu("sancarlo.json", sancarlo)
+    save_menu("chinkalnia.json", chinkalnia)
 
     print("Done!")
 

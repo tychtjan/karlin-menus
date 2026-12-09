@@ -22,6 +22,7 @@ GitHub Actions (10:00 CEST, Mon-Fri)
 | San Carlo | [sancarlo.cz](https://sancarlo.cz/menu.png) | PNG → Claude Vision |
 | Dvorek Karlín | [menicka.cz](https://www.menicka.cz/2427-dvorek-karlin.html) | HTML scraping |
 | Jídlovice Karlín | [jidlovice.cz](https://www.jidlovice.cz/karlin/) | REST API |
+| Chinkalnia | [chinkalnia.cz](https://chinkalnia.cz/lunch_menu/) | HTML scraping |
 
 ## Files
 

@@ -35,6 +35,7 @@ RESTAURANTS = [
     {"file": "sancarlo.json", "emoji": ":pizza:", "name": "San Carlo"},
     {"file": "dvorek.json", "emoji": ":deciduous_tree:", "name": "Dvorek Karlín"},
     {"file": "jidlovice.json", "emoji": ":stew:", "name": "Jídlovice Karlín"},
+    {"file": "chinkalnia.json", "emoji": ":dumpling:", "name": "Chinkalnia"},
 ]
 
 # Characters that show up when UTF-8 Czech is mis-decoded (e.g. as windows-1250)
