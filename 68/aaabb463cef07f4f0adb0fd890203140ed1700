@@ -1,0 +1,25 @@
+README.md
+  s_0cd70dedcff4dd::t_4354dfaeba21d4 25
+fetch_menus.py
+  s_0cd70dedcff4dd::t_9539a87f088dcb 2,291-336,666-673,680
+post_menus.py
+  s_0cd70dedcff4dd::t_a305e8e792df89 38
+test_fetch_menus.py
+  s_0cd70dedcff4dd::t_9a12d32b5e3d9c 14,366-402
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "68aaabb463cef07f4f0adb0fd890203140ed1700",
+  "prompts": {},
+  "sessions": {
+    "s_0cd70dedcff4dd": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "8064bd2d-457f-4c02-8edc-495c472f5edc",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Jan Tychtl <jan.tychtl@gooddata.com>"
+    }
+  }
+}
